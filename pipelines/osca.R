@@ -58,10 +58,12 @@ cluster_fn <- function(algorithm) {
   function(g, resolution) factor(igraph::membership(cluster(g, resolution = resolution)))
 }
 louvain <- with_logger_phase("louvain", binary_search(
-  graph, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
+  graph, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster,
+  name = "louvain"
 ))
 leiden <- with_logger_phase("leiden", binary_search(
-  graph, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
+  graph, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster,
+  name = "leiden"
 ))
 
 write_outputs(

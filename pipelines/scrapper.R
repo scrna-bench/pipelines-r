@@ -65,7 +65,8 @@ louvain <- with_logger_phase("louvain", binary_search(
     clusterGraph(spe, method = "multilevel", multilevel.resolution = resolution)
   },
   extract_nclust = function(result) length(unique(result$membership)),
-  n_clust_target = n_cluster
+  n_clust_target = n_cluster,
+  name = "louvain"
 ))
 leiden <- with_logger_phase("leiden", binary_search(
   graph,
@@ -73,7 +74,8 @@ leiden <- with_logger_phase("leiden", binary_search(
     clusterGraph(spe, method = "leiden", leiden.resolution = resolution)
   },
   extract_nclust = function(result) length(unique(result$membership)),
-  n_clust_target = n_cluster
+  n_clust_target = n_cluster,
+  name = "leiden"
 ))
 
 write_outputs(

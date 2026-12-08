@@ -8,6 +8,7 @@ binary_search <- function(
   do_clustering,
   extract_nclust,
   n_clust_target,
+  name,
   resolution_update = 2,
   resolution_init = 1,
   resolution_boundaries = NULL,
@@ -22,7 +23,7 @@ binary_search <- function(
 
   run_clustering <- function(spe, resolution, ...) {
     num_runs <<- num_runs + 1
-    do_clustering(spe, resolution = resolution, ...)
+    with_logger_phase(paste0(name, "_run"), do_clustering(spe, resolution = resolution, ...))
   }
 
   if (!is.null(resolution_boundaries)) {

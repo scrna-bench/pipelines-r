@@ -91,10 +91,12 @@ sc_object <- with_logger_phase("neighbors", find_neighbours_sc(
 ))
 
 louvain <- with_logger_phase("louvain", binary_search(
-  sc_object, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
+  sc_object, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster,
+  name = "louvain"
 ))
 leiden <- with_logger_phase("leiden", binary_search(
-  sc_object, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
+  sc_object, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster,
+  name = "leiden"
 ))
 
 cell_ids <- get_sc_obs(sc_object, filtered = TRUE)[["cell_id"]]

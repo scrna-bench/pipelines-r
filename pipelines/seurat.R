@@ -57,7 +57,8 @@ louvain <- with_logger_phase("louvain", binary_search(
     FindClusters(spe, algorithm = 1, cluster.name = "louvain", resolution = resolution)
   },
   extract_nclust = function(result) length(unique(result$louvain)),
-  n_clust_target = n_cluster
+  n_clust_target = n_cluster,
+  name = "louvain"
 ))
 data <- louvain$result
 
@@ -67,7 +68,8 @@ leiden <- with_logger_phase("leiden", binary_search(
     FindClusters(spe, algorithm = 4, cluster.name = "leiden", resolution = resolution)
   },
   extract_nclust = function(result) length(unique(result$leiden)),
-  n_clust_target = n_cluster
+  n_clust_target = n_cluster,
+  name = "leiden"
 ))
 data <- leiden$result
 
