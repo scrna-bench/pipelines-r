@@ -217,6 +217,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_107.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_107.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-abind-1.4_8-r45hc72bb7e_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/r-argparser-0.7.3-r45hc72bb7e_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-assertthat-0.2.1-r45hc72bb7e_6.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-callr-3.7.6-r45hc72bb7e_2.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-cpp11-0.5.5-r45h785f33e_0.conda
@@ -253,7 +254,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://prefix.dev/almost-conductor/linux-64/r-bixverse-0.6.3-hb0f4dca_0.conda
       - conda: https://prefix.dev/almost-conductor/linux-64/r-manifoldsr-0.3.8-hb0f4dca_0.conda
-      - conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.0.4-h4616a5c_0.conda
+      - conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
 packages:
 - conda: https://conda.anaconda.org/bioconda/linux-64/bioconductor-biobase-2.70.0-r45h01b2380_0.conda
   sha256: d23fb8b3abab1d8241a9172fc1a4ca586c31d18cb2c4fb5152c53a6cd659777a
@@ -3345,6 +3346,16 @@ packages:
   run_exports: {}
   size: 82526
   timestamp: 1757460261392
+- conda: https://conda.anaconda.org/conda-forge/noarch/r-argparser-0.7.3-r45hc72bb7e_0.conda
+  sha256: 349240f083576daaa2847a93b626253bececdea400af8c1fa9e7abb69a2072d3
+  md5: 40f025733f3c1f2ca824e2d3d5a5f787
+  depends:
+  - r-base >=4.5,<4.6.0a0
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  run_exports: {}
+  size: 77107
+  timestamp: 1771963301778
 - conda: https://conda.anaconda.org/conda-forge/noarch/r-assertthat-0.2.1-r45hc72bb7e_6.conda
   sha256: 90e7ae8aa427274d7d2e510060b68925e60e897ecaa5ea135bb33afa7eb12134
   md5: b5291c60f52b43108a2973ba6f5885d1
@@ -3831,14 +3842,15 @@ packages:
   run_exports: {}
   size: 6128734
   timestamp: 1791931311936
-- conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.0.4-h4616a5c_0.conda
-  sha256: 72825f184ac0c661d6f3200ce2de89f78abd26ee857c390607e23ef1ae9a166e
-  md5: 28ccf7a7a756b044b87ed4493e07f206
+- conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
+  sha256: 018d2ef1af3da9d67bd244ca0e785b19f6e49127cc27bc4f174ebc3fbcc4e8cc
+  md5: 22f963f7a44590e847be2944c4b0ec02
   depends:
   - r-base >=4.0
   - r-jsonlite
+  - r-argparser
   - r-base >=4.5,<4.6.0a0
   license: MIT
   run_exports: {}
-  size: 34424
-  timestamp: 1793613491532
+  size: 53891
+  timestamp: 1796741651263

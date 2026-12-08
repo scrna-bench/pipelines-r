@@ -8,7 +8,7 @@ name = "pipelines-r-r-conda"
 [dependencies]
 r-base = "4.5.*"
 r-jsonlite = "==2.0.0"
-r-obkit = "==0.0.4"
+r-obkit = "==0.2.0"
 bioconductor-singlecellexperiment = "==1.32.0"
 bioconductor-anndatar = "==1.0.2"
 bioconductor-rhdf5 = "==2.54.1"

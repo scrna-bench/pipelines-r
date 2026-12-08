@@ -281,6 +281,13 @@ dependencies = [
 ]
 
 [[packages]]
+name = "argparser"
+version = "0.7.3"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
 name = "arrow"
 version = "26.0.1.1"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -622,11 +629,12 @@ dependencies = []
 
 [[packages]]
 name = "obkit"
-version = "0.0.4"
-source = { repository = "https://omnibenchmark.r-universe.dev/", git = "https://github.com/omnibenchmark/obkit", sha = "1dea68621711ab756c2f8fea93adc3d1dc593fb7", directory = "r/obkit" }
+version = "0.2.0"
+source = { repository = "https://omnibenchmark.r-universe.dev/", git = "https://github.com/omnibenchmark/obkit", sha = "a8d2f338931930e10f80667d34eecd50071fc5fa", directory = "r/obkit" }
 force_source = false
 dependencies = [
     "jsonlite",
+    "argparser",
 ]
 
 [[packages]]
