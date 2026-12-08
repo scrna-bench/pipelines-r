@@ -1,0 +1,73 @@
+# Shared by every pipeline entrypoint: arguments, input loading, the target
+# number of clusters, and writing the stage outputs. Source with chdir = TRUE.
+
+suppressPackageStartupMessages({
+  library(SingleCellExperiment)
+  library(obkit)
+})
+
+source("search.R")
+
+OUTPUTS <- c(
+  "methods_clusters", "methods_pca", "methods_hvgs",
+  "methods_clustering_info", "methods_events"
+)
+
+# Parse the command line with obkit, start the event log on the
+# methods_events output, and return the parsed arguments.
+pipeline_args <- function() {
+  args <- cli_params(
+    data_h5ad = "character",
+    data_clusters_truth_num = "character",
+    d_cluster = "integer", # target clusters = true clusters + d_cluster
+    n_comp = "integer", # number of PCs
+    n_neig = "integer", # number of neighbours (kNN)
+    n_hvg = "integer", # number of highly variable genes
+    # manual: the dataset's suggested QC thresholds; auto: scuttle's outliers
+    filter = cli_param("character", choices = c("manual", "auto"))
+  ) |>
+    cli_outputs(OUTPUTS) |>
+    cli_parse()
+  logger_init(file = args$outputs$methods_events)
+  args
+}
+
+# The input h5ad as a SingleCellExperiment with a `counts` assay.
+read_input <- function(args) {
+  with_logger_phase("load", {
+    sce <- anndataR::read_h5ad(args$data_h5ad, as = "SingleCellExperiment")
+    names(assays(sce))[names(assays(sce)) == "X"] <- "counts"
+    sce
+  })
+}
+
+n_cluster_target <- function(args) {
+  as.integer(readLines(args$data_clusters_truth_num, n = 1)) + args$d_cluster
+}
+
+clustering_info <- function(louvain, leiden) {
+  list(
+    resolutions = list(louvain = louvain$resolution, leiden = leiden$resolution),
+    num_runs = list(louvain = louvain$num_runs, leiden = leiden$num_runs)
+  )
+}
+
+# pca: cells x PCs matrix with cell ids as rownames.
+write_outputs <- function(args, cell_ids, pca, hvgs, louvain, leiden, info) {
+  with_logger_phase("write", {
+    write.table(
+      data.frame(cell_id = cell_ids, louvain = louvain, leiden = leiden),
+      args$outputs$methods_clusters,
+      sep = "\t", quote = FALSE, row.names = FALSE
+    )
+    pca <- as.matrix(pca)
+    colnames(pca) <- paste0("PC", seq_len(ncol(pca)))
+    write.table(
+      data.frame(cell_id = rownames(pca), pca, check.names = FALSE),
+      args$outputs$methods_pca,
+      sep = "\t", quote = FALSE, row.names = FALSE
+    )
+    writeLines(as.character(hvgs), args$outputs$methods_hvgs)
+    jsonlite::write_json(info, args$outputs$methods_clustering_info, auto_unbox = TRUE, pretty = TRUE)
+  })
+}
