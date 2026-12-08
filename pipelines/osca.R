@@ -51,22 +51,17 @@ sce <- with_logger_phase("umap", {
   runUMAP(sce, dimred = "PCA")
 })
 
+graph <- with_logger_phase("neighbors", makeSNNGraph(reducedDim(sce, "PCA"), k = args$n_neig))
+
 cluster_fn <- function(algorithm) {
-  function(spe, resolution) {
-    clusterCells(spe,
-      use.dimred = "PCA",
-      BLUSPARAM = NNGraphParam(
-        k = args$n_neig,
-        cluster.fun = algorithm, cluster.args = list(resolution = resolution)
-      )
-    )
-  }
+  cluster <- switch(algorithm, louvain = igraph::cluster_louvain, leiden = igraph::cluster_leiden)
+  function(g, resolution) factor(igraph::membership(cluster(g, resolution = resolution)))
 }
 louvain <- with_logger_phase("louvain", binary_search(
-  sce, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
+  graph, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
 ))
 leiden <- with_logger_phase("leiden", binary_search(
-  sce, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
+  graph, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
 ))
 
 write_outputs(

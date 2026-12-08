@@ -84,21 +84,18 @@ cluster_fn <- function(algorithm) {
     get_sc_obs(spe, filtered = TRUE)[[algorithm]]
   }
 }
-find_neighbours <- function(sc_object) {
-  find_neighbours_sc(
-    object = sc_object,
-    neighbours_params = params_sc_neighbours(knn = list(k = args$n_neig)),
-    .verbose = FALSE
-  )
-}
-louvain <- with_logger_phase("louvain", {
-  sc_object <- find_neighbours(sc_object)
-  binary_search(sc_object, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster)
-})
-leiden <- with_logger_phase("leiden", {
-  sc_object <- find_neighbours(sc_object)
-  binary_search(sc_object, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster)
-})
+sc_object <- with_logger_phase("neighbors", find_neighbours_sc(
+  object = sc_object,
+  neighbours_params = params_sc_neighbours(knn = list(k = args$n_neig)),
+  .verbose = FALSE
+))
+
+louvain <- with_logger_phase("louvain", binary_search(
+  sc_object, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
+))
+leiden <- with_logger_phase("leiden", binary_search(
+  sc_object, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
+))
 
 cell_ids <- get_sc_obs(sc_object, filtered = TRUE)[["cell_id"]]
 pca <- get_pca_factors(sc_object)

@@ -55,28 +55,26 @@ reducedDim(filtered, "UMAP") <- with_logger_phase("umap", {
   runUmap(pca$components, num.threads = nthreads)
 })
 
-louvain <- with_logger_phase("louvain", {
-  graph <- buildSnnGraph(pca$components, num.neighbors = args$n_neig, num.threads = nthreads)
-  binary_search(
-    graph,
-    do_clustering = function(spe, resolution) {
-      clusterGraph(spe, method = "multilevel", multilevel.resolution = resolution)
-    },
-    extract_nclust = function(result) length(unique(result$membership)),
-    n_clust_target = n_cluster
-  )
+graph <- with_logger_phase("neighbors", {
+  buildSnnGraph(pca$components, num.neighbors = args$n_neig, num.threads = nthreads)
 })
-leiden <- with_logger_phase("leiden", {
-  graph <- buildSnnGraph(pca$components, num.neighbors = args$n_neig, num.threads = nthreads)
-  binary_search(
-    graph,
-    do_clustering = function(spe, resolution) {
-      clusterGraph(spe, method = "leiden", leiden.resolution = resolution)
-    },
-    extract_nclust = function(result) length(unique(result$membership)),
-    n_clust_target = n_cluster
-  )
-})
+
+louvain <- with_logger_phase("louvain", binary_search(
+  graph,
+  do_clustering = function(spe, resolution) {
+    clusterGraph(spe, method = "multilevel", multilevel.resolution = resolution)
+  },
+  extract_nclust = function(result) length(unique(result$membership)),
+  n_clust_target = n_cluster
+))
+leiden <- with_logger_phase("leiden", binary_search(
+  graph,
+  do_clustering = function(spe, resolution) {
+    clusterGraph(spe, method = "leiden", leiden.resolution = resolution)
+  },
+  extract_nclust = function(result) length(unique(result$membership)),
+  n_clust_target = n_cluster
+))
 
 write_outputs(
   args,

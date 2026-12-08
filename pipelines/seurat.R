@@ -47,17 +47,18 @@ data <- with_logger_phase("pca", RunPCA(data, features = VariableFeatures(object
 data <- with_logger_phase("t_sne", RunTSNE(data, reduction = "pca", perplexity = 18))
 data <- with_logger_phase("umap", RunUMAP(data, dims = 1:args$n_comp))
 
-louvain <- with_logger_phase("louvain", {
-  data <- FindNeighbors(data, dims = 1:args$n_comp, k.param = args$n_neig, verbose = TRUE)
-  binary_search(
-    data,
-    do_clustering = function(spe, resolution) {
-      FindClusters(spe, algorithm = 1, cluster.name = "louvain", resolution = resolution)
-    },
-    extract_nclust = function(result) length(unique(result$louvain)),
-    n_clust_target = n_cluster
-  )
+data <- with_logger_phase("neighbors", {
+  FindNeighbors(data, dims = 1:args$n_comp, k.param = args$n_neig, verbose = TRUE)
 })
+
+louvain <- with_logger_phase("louvain", binary_search(
+  data,
+  do_clustering = function(spe, resolution) {
+    FindClusters(spe, algorithm = 1, cluster.name = "louvain", resolution = resolution)
+  },
+  extract_nclust = function(result) length(unique(result$louvain)),
+  n_clust_target = n_cluster
+))
 data <- louvain$result
 
 leiden <- with_logger_phase("leiden", binary_search(

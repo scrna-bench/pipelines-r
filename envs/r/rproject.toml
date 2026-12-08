@@ -24,6 +24,7 @@ dependencies = [
   "scran",
   "scater",
   "bluster",
+  "igraph",
   "AnnotationDbi",
   "EnsDb.Hsapiens.v75",
   "uwot",
