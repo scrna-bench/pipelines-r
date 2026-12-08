@@ -6,7 +6,6 @@ suppressPackageStartupMessages({
   library(obkit)
 })
 
-source("timing.R")
 source("search.R")
 
 OUTPUTS <- c(
@@ -29,13 +28,13 @@ pipeline_args <- function() {
   ) |>
     cli_outputs(OUTPUTS) |>
     cli_parse()
-  timing_init(args$outputs$methods_events)
+  logger_init(file = args$outputs$methods_events)
   args
 }
 
 # The input h5ad as a SingleCellExperiment with a `counts` assay.
 read_input <- function(args) {
-  with_phase("load", {
+  with_logger_phase("load", {
     sce <- anndataR::read_h5ad(args$data_h5ad, as = "SingleCellExperiment")
     names(assays(sce))[names(assays(sce)) == "X"] <- "counts"
     sce
@@ -44,14 +43,6 @@ read_input <- function(args) {
 
 n_cluster_target <- function(args) {
   as.integer(readLines(args$data_clusters_truth_num, n = 1)) + args$d_cluster
-}
-
-# Run a binary_search() inside a timed phase; the end event carries the chosen
-# resolution and the number of clustering runs.
-search_phase <- function(name, search) {
-  with_phase(name, search, attrs = function(s) {
-    list(resolution = s$resolution, num_runs = s$num_runs)
-  })
 }
 
 clustering_info <- function(louvain, leiden) {
@@ -63,7 +54,7 @@ clustering_info <- function(louvain, leiden) {
 
 # pca: cells x PCs matrix with cell ids as rownames.
 write_outputs <- function(args, cell_ids, pca, hvgs, louvain, leiden, info) {
-  with_phase("write", {
+  with_logger_phase("write", {
     write.table(
       data.frame(cell_id = cell_ids, louvain = louvain, leiden = leiden),
       args$outputs$methods_clusters,

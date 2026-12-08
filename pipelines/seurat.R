@@ -15,12 +15,12 @@ n_cluster <- n_cluster_target(args)
 data <- as.Seurat(sce, counts = "counts", data = NULL, assay = NULL)
 DefaultAssay(data) <- "originalexp"
 
-with_phase("find_mit_gene", {
+with_logger_phase("find_mit_gene", {
   data[["percent.mt"]] <- PercentageFeatureSet(data, pattern = "^MT-")
 })
 
 write(paste0("cells before: ", ncol(data)), stderr())
-data <- with_phase("filter", {
+data <- with_logger_phase("filter", {
   if (args$filter == "manual") {
     qc <- metadata(sce)$qc_thresholds
     subset(
@@ -40,14 +40,14 @@ data <- with_phase("filter", {
 })
 write(paste0("cells after: ", ncol(data)), stderr())
 
-data <- with_phase("normalization", NormalizeData(data, normalization.method = "LogNormalize"))
-data <- with_phase("hvg", FindVariableFeatures(data, selection.method = "vst", nfeatures = args$n_hvg))
-data <- with_phase("scaling", ScaleData(data))
-data <- with_phase("pca", RunPCA(data, features = VariableFeatures(object = data), npcs = args$n_comp, verbose = FALSE))
-data <- with_phase("t_sne", RunTSNE(data, reduction = "pca", perplexity = 18))
-data <- with_phase("umap", RunUMAP(data, dims = 1:args$n_comp))
+data <- with_logger_phase("normalization", NormalizeData(data, normalization.method = "LogNormalize"))
+data <- with_logger_phase("hvg", FindVariableFeatures(data, selection.method = "vst", nfeatures = args$n_hvg))
+data <- with_logger_phase("scaling", ScaleData(data))
+data <- with_logger_phase("pca", RunPCA(data, features = VariableFeatures(object = data), npcs = args$n_comp, verbose = FALSE))
+data <- with_logger_phase("t_sne", RunTSNE(data, reduction = "pca", perplexity = 18))
+data <- with_logger_phase("umap", RunUMAP(data, dims = 1:args$n_comp))
 
-louvain <- search_phase("louvain", {
+louvain <- with_logger_phase("louvain", {
   data <- FindNeighbors(data, dims = 1:args$n_comp, k.param = args$n_neig, verbose = TRUE)
   binary_search(
     data,
@@ -60,7 +60,7 @@ louvain <- search_phase("louvain", {
 })
 data <- louvain$result
 
-leiden <- search_phase("leiden", binary_search(
+leiden <- with_logger_phase("leiden", binary_search(
   data,
   do_clustering = function(spe, resolution) {
     FindClusters(spe, algorithm = 4, cluster.name = "leiden", resolution = resolution)

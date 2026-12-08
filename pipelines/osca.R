@@ -17,7 +17,7 @@ args <- pipeline_args()
 sce <- read_input(args)
 n_cluster <- n_cluster_target(args)
 
-df <- with_phase("find_mit_gene", {
+df <- with_logger_phase("find_mit_gene", {
   chr_loc <- mapIds(EnsDb.Hsapiens.v75, keys = rownames(sce), keytype = "SYMBOL", column = "SEQNAME")
   df <- perCellQCMetrics(sce, subsets = list(Mito = which(chr_loc == "MT")))
   colData(sce) <- cbind(colData(sce), df)
@@ -25,7 +25,7 @@ df <- with_phase("find_mit_gene", {
 })
 
 write(paste0("cells before: ", ncol(sce)), stderr())
-sce <- with_phase("filter", {
+sce <- with_logger_phase("filter", {
   if (args$filter == "manual") {
     qc <- metadata(sce)$qc_thresholds
     keep <- df$detected > qc[qc$metric == "nFeature", "min"] &
@@ -39,14 +39,14 @@ sce <- with_phase("filter", {
 })
 write(paste0("cells after: ", ncol(sce)), stderr())
 
-sce <- with_phase("normalization", logNormCounts(sce))
-hvgs <- with_phase("hvg", getTopHVGs(modelGeneVar(sce), n = args$n_hvg))
-sce <- with_phase("pca", runPCA(sce, subset_row = hvgs, ncomponents = args$n_comp))
-sce <- with_phase("t_sne", {
+sce <- with_logger_phase("normalization", logNormCounts(sce))
+hvgs <- with_logger_phase("hvg", getTopHVGs(modelGeneVar(sce), n = args$n_hvg))
+sce <- with_logger_phase("pca", runPCA(sce, subset_row = hvgs, ncomponents = args$n_comp))
+sce <- with_logger_phase("t_sne", {
   set.seed(100000)
   runTSNE(sce, dimred = "PCA")
 })
-sce <- with_phase("umap", {
+sce <- with_logger_phase("umap", {
   set.seed(1000000)
   runUMAP(sce, dimred = "PCA")
 })
@@ -62,10 +62,10 @@ cluster_fn <- function(algorithm) {
     )
   }
 }
-louvain <- search_phase("louvain", binary_search(
+louvain <- with_logger_phase("louvain", binary_search(
   sce, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster
 ))
-leiden <- search_phase("leiden", binary_search(
+leiden <- with_logger_phase("leiden", binary_search(
   sce, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster
 ))
 

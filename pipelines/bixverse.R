@@ -24,7 +24,7 @@ dir.create(dir_data, recursive = TRUE)
 
 # bixverse normalises while loading the counts into its on-disk store, so this
 # phase stands in for normalisation
-sc_object <- with_phase("normalization", load_sce(
+sc_object <- with_logger_phase("normalization", load_sce(
   object = SingleCells(dir_data = dir_data),
   sce = sce,
   assay_name = "counts",
@@ -34,7 +34,7 @@ sc_object <- with_phase("normalization", load_sce(
   .verbose = FALSE
 ))
 
-sc_object <- with_phase("find_mit_gene", {
+sc_object <- with_logger_phase("find_mit_gene", {
   var <- get_sc_var(sc_object)
   gene_set_proportions_sc(
     sc_object,
@@ -44,7 +44,7 @@ sc_object <- with_phase("find_mit_gene", {
   )
 })
 
-sc_object <- with_phase("filter", {
+sc_object <- with_logger_phase("filter", {
   qc_df <- sc_object[[c("cell_id", "lib_size", "nnz", "MT")]]
   write(paste0("cells before: ", nrow(qc_df)), stderr())
   if (args$filter == "manual") {
@@ -72,11 +72,11 @@ sc_object <- with_phase("filter", {
   sc_object
 })
 
-sc_object <- with_phase("hvg", find_hvg_sc(object = sc_object, hvg_no = args$n_hvg, .verbose = FALSE))
-sc_object <- with_phase("pca", calculate_pca_sc(object = sc_object, no_pcs = args$n_comp, sparse_svd = TRUE))
-sc_object <- with_phase("t_sne", tsne_sc(sc_object, .verbose = FALSE))
+sc_object <- with_logger_phase("hvg", find_hvg_sc(object = sc_object, hvg_no = args$n_hvg, .verbose = FALSE))
+sc_object <- with_logger_phase("pca", calculate_pca_sc(object = sc_object, no_pcs = args$n_comp, sparse_svd = TRUE))
+sc_object <- with_logger_phase("t_sne", tsne_sc(sc_object, .verbose = FALSE))
 # use_knn = FALSE: neighbours come from the PCA, as in runUMAP()
-sc_object <- with_phase("umap", umap_sc(sc_object, use_knn = FALSE, seed = 42L, .verbose = FALSE))
+sc_object <- with_logger_phase("umap", umap_sc(sc_object, use_knn = FALSE, seed = 42L, .verbose = FALSE))
 
 cluster_fn <- function(algorithm) {
   function(spe, resolution) {
@@ -91,11 +91,11 @@ find_neighbours <- function(sc_object) {
     .verbose = FALSE
   )
 }
-louvain <- search_phase("louvain", {
+louvain <- with_logger_phase("louvain", {
   sc_object <- find_neighbours(sc_object)
   binary_search(sc_object, cluster_fn("louvain"), function(result) length(unique(result)), n_cluster)
 })
-leiden <- search_phase("leiden", {
+leiden <- with_logger_phase("leiden", {
   sc_object <- find_neighbours(sc_object)
   binary_search(sc_object, cluster_fn("leiden"), function(result) length(unique(result)), n_cluster)
 })
