@@ -3,34 +3,33 @@
 
 suppressPackageStartupMessages({
   library(SingleCellExperiment)
+  library(obkit)
 })
 
-source("cli.R")
 source("timing.R")
 source("search.R")
 
-# Parse the CLI (inputs, parameters, outputs), start the event log, and return
-# a list with typed parameters and the output paths.
+OUTPUTS <- c(
+  "methods_clusters", "methods_pca", "methods_hvgs",
+  "methods_clustering_info", "methods_events"
+)
+
+# Parse the command line with obkit, start the event log on the
+# methods_events output, and return the parsed arguments.
 pipeline_args <- function(filters = c("manual", "auto")) {
-  a <- parse_cli()
-  require_args(a, c("data_h5ad", "data_clusters_truth_num", "d_cluster"))
-  args <- list(
-    data_h5ad = a$data_h5ad,
-    data_clusters_truth_num = a$data_clusters_truth_num,
-    d_cluster = as.integer(a$d_cluster),
-    n_comp = as.integer(a$n_comp %||% 50),
-    n_neig = as.integer(a$n_neig %||% 15),
-    n_hvg = as.integer(a$n_hvg %||% 1000),
-    filter = match.arg(a$filter %||% filters[1], filters),
-    out = list(
-      clusters = output_path(a, "methods_clusters", ".clusters.tsv"),
-      pca = output_path(a, "methods_pca", ".pca.tsv"),
-      hvgs = output_path(a, "methods_hvgs", ".hvgs.tsv"),
-      clustering_info = output_path(a, "methods_clustering_info", ".clustering_info.json"),
-      events = a$outputs$methods_events %||% file.path(a$output_dir, "obkit-events.jsonl")
-    )
-  )
-  timing_init(args$out$events)
+  args <- cli_params(
+    data_h5ad = "character",
+    data_clusters_truth_num = "character",
+    d_cluster = "integer", # target clusters = true clusters + d_cluster
+    n_comp = cli_param("integer", default = 50), # number of PCs
+    n_neig = cli_param("integer", default = 15), # number of neighbours (kNN)
+    n_hvg = cli_param("integer", default = 1000), # number of highly variable genes
+    # manual: the dataset's suggested QC thresholds; auto: scuttle's outliers
+    filter = cli_param("character", default = filters[1], choices = filters)
+  ) |>
+    cli_outputs(OUTPUTS) |>
+    cli_parse()
+  timing_init(args$outputs$methods_events)
   args
 }
 
@@ -67,17 +66,17 @@ write_outputs <- function(args, cell_ids, pca, hvgs, louvain, leiden, info) {
   with_phase("write", {
     write.table(
       data.frame(cell_id = cell_ids, louvain = louvain, leiden = leiden),
-      args$out$clusters,
+      args$outputs$methods_clusters,
       sep = "\t", quote = FALSE, row.names = FALSE
     )
     pca <- as.matrix(pca)
     colnames(pca) <- paste0("PC", seq_len(ncol(pca)))
     write.table(
       data.frame(cell_id = rownames(pca), pca, check.names = FALSE),
-      args$out$pca,
+      args$outputs$methods_pca,
       sep = "\t", quote = FALSE, row.names = FALSE
     )
-    writeLines(as.character(hvgs), args$out$hvgs)
-    jsonlite::write_json(info, args$out$clustering_info, auto_unbox = TRUE, pretty = TRUE)
+    writeLines(as.character(hvgs), args$outputs$methods_hvgs)
+    jsonlite::write_json(info, args$outputs$methods_clustering_info, auto_unbox = TRUE, pretty = TRUE)
   })
 }
