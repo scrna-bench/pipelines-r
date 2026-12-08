@@ -16,16 +16,16 @@ OUTPUTS <- c(
 
 # Parse the command line with obkit, start the event log on the
 # methods_events output, and return the parsed arguments.
-pipeline_args <- function(filters = c("manual", "auto")) {
+pipeline_args <- function() {
   args <- cli_params(
     data_h5ad = "character",
     data_clusters_truth_num = "character",
     d_cluster = "integer", # target clusters = true clusters + d_cluster
-    n_comp = cli_param("integer", default = 50), # number of PCs
-    n_neig = cli_param("integer", default = 15), # number of neighbours (kNN)
-    n_hvg = cli_param("integer", default = 1000), # number of highly variable genes
+    n_comp = "integer", # number of PCs
+    n_neig = "integer", # number of neighbours (kNN)
+    n_hvg = "integer", # number of highly variable genes
     # manual: the dataset's suggested QC thresholds; auto: scuttle's outliers
-    filter = cli_param("character", default = filters[1], choices = filters)
+    filter = cli_param("character", choices = c("manual", "auto"))
   ) |>
     cli_outputs(OUTPUTS) |>
     cli_parse()
