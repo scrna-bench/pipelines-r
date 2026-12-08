@@ -11,7 +11,6 @@ repositories = [
 # bixverse builds from Rust sources: containerize needs `rust-toolchain`
 # (rustc >= 1.90). Pinned to the version the omni-training port was tested on.
 dependencies = [
-  "argparse",
   "jsonlite",
   "SingleCellExperiment",
   "anndataR",
